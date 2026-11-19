@@ -1,5 +1,5 @@
 ---
-name: workflow-claude-deepseek
+name: workflow-claude
 description: >-
   Workflow de desenvolvimento em loop spec-driven com o Claude Code como orquestrador e agentes
   DeepSeek como executores. O Claude Code é o cérebro e o dono do processo: planeja, abre issues
