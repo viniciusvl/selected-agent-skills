@@ -7,6 +7,35 @@ meus projetos.
 carrega quando a tarefa combina com a descrição da skill) e, às vezes, arquivos de apoio:
 `references/` com material de consulta e `scripts/` com utilitários que o agente executa.
 
+## Destaque: `workflow-claude` com painel dos agentes
+
+![Painel dos agentes: lista de tasks à esquerda; à direita a task selecionada com subtarefas, resumo da sessão e a atividade do agente ao vivo](workflows/claude/assets/painel.png)
+
+A skill [`workflow-claude`](workflows/claude/) organiza o desenvolvimento em loop guiado por spec:
+
+- o **Claude Code é o orquestrador**: planeja, escreve as specs e as issues no GitHub, dispara os
+  agentes, revisa cada PR (com um subagente revisor) e decide o que está pronto;
+- **agentes DeepSeek (OpenCode) executam** as tasks em passos pequenos, com testes e um commit por passo.
+
+Ela já traz um **painel HTML pronto** (`workflows/claude/scripts/`), que o agente só copia e roda,
+sem gastar tokens escrevendo interface:
+
+```bash
+cp workflows/claude/scripts/agent_dashboard.* <seu-projeto>/tools/
+cd <seu-projeto> && python tools/agent_dashboard.py   # abre http://127.0.0.1:8765
+```
+
+O painel atualiza sozinho e mostra:
+
+- o que está **executando agora**;
+- cada task com a etapa atual, as minitasks, o próximo passo e as revisões;
+- a **atividade ao vivo** do agente: arquivos, comandos e testes;
+- o **custo em US$** por task e o total;
+- o log do runner;
+- as **issues do GitHub**, que dá para ler inteiras, com os comentários, sem sair da página.
+
+Usa só a biblioteca padrão do Python e o `gh`, e escuta apenas em `127.0.0.1`.
+
 ## Skills
 
 | Pasta | Skill | O que faz |
