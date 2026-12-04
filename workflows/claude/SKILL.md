@@ -46,6 +46,31 @@ opinião — só por evidência (teste, comando, aceite do revisor).
 Não use para uma alteração trivial de um arquivo que você já sabe fazer e verificar de imediato;
 aí o custo do ritual (script, issues, PRs) é maior que o ganho.
 
+## Passo 0: verificar o ambiente (sempre, antes de tudo)
+
+Antes de planejar ou despachar qualquer task, rode o verificador pronto. **Não escreva
+verificações próprias**: o script já cobre tudo e imprime uma linha por item.
+
+```bash
+python <skill>/scripts/check_env.py                     # modelo padrão: deepseek/deepseek-flash
+python <skill>/scripts/check_env.py --model <provedor/modelo>
+```
+
+Ele confere:
+- o **opencode** instalado e a versão;
+- o **modelo do executor** aparecendo em `opencode models`;
+- o **gh** instalado e autenticado;
+- o **git**, se a pasta atual é um repositório, e o **Python 3.10+**.
+
+O verificador só lê o ambiente: não instala nada e não mostra chaves nem tokens.
+
+- Saída `PRONTO` (código 0): siga o workflow.
+- Saída `FALTANDO N item(ns)` (código 1): **pare**. Mostre ao usuário as linhas `[X]` e a dica
+  `->` de cada uma (por exemplo, `npm i -g opencode-ai` ou `opencode auth login`) e peça que ele
+  instale ou configure. Não instale nada por conta própria e não comece o loop sem o executor.
+- Linhas `[!]` são avisos (por exemplo, `opencode models` demorou ou falhou): repita o comando ou
+  confira à mão antes de seguir.
+
 ## Por que dois modelos
 
 | | Claude Code (orquestrador) | DeepSeek (executor) |

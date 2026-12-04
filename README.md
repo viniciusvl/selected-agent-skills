@@ -17,7 +17,9 @@ A skill [`workflow-claude`](workflows/claude/) organiza o desenvolvimento em loo
   agentes, revisa cada PR (com um subagente revisor) e decide o que está pronto;
 - **agentes DeepSeek (OpenCode) executam** as tasks em passos pequenos, com testes e um commit por passo.
 
-Ela já traz um **painel HTML pronto** (`workflows/claude/scripts/`), que o agente só copia e roda,
+Antes de começar, ela roda `scripts/check_env.py`, que confere se o **opencode** está instalado
+e se o modelo, o `gh` e o git estão prontos. Assim o agente não gasta tokens escrevendo essas
+verificações. Ela também traz um **painel HTML pronto** (`workflows/claude/scripts/`), que o agente só copia e roda,
 sem gastar tokens escrevendo interface:
 
 ```bash
