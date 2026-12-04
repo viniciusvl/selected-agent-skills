@@ -484,6 +484,76 @@ O revisor não reescreve a implementação no lugar do executor; ele aponta o pr
 e o executor corrige. Se o revisor precisar mexer no código para destravar, essa mudança passa por
 uma revisão separada — nunca é autoaprovada.
 
+### Subagente revisor de PR (skill `pr-reviewer`) — obrigatório
+
+**Sempre que um executor DeepSeek abrir (ou atualizar) um PR**, o Claude Code sobe um
+**subagente Claude dedicado à revisão** (ferramenta `Agent`), que usa a skill
+[`pr-reviewer`](https://github.com/SpillwaveSolutions/pr-reviewer-skill/blob/main/SKILL.md)
+instalada em `.claude/skills/pr-reviewer/`. O orquestrador não revisa "de cabeça": ele delega a
+revisão sistemática ao subagente e decide com base no parecer.
+
+Por que um subagente separado:
+- **Contexto limpo:** o revisor lê só o PR, a spec e os testes — sem o viés de quem escreveu a
+  spec e acompanhou a implementação.
+- **Critério uniforme:** a skill aplica sempre o mesmo checklist (`references/review_criteria.md`:
+  funcionalidade, legibilidade, estilo, performance, segurança, testes, qualidade do PR).
+- **Rastro:** o parecer fica em arquivos (`review.md`, `human.md`, `inline.md`) e no PR.
+
+Como disparar (prompt mínimo do subagente):
+
+```text
+Use a skill pr-reviewer (.claude/skills/pr-reviewer/SKILL.md) para revisar
+<URL do PR>. Contexto do projeto: spec em specs/tasks/<Txx>-*.md, critérios de aceite em
+tests/acceptance/test_<txx>_*.py, regras em CLAUDE.md/AGENTS.md.
+1. python .claude/skills/pr-reviewer/scripts/fetch_pr_data.py <URL> --output-dir <scratchpad> --no-clone
+2. Analise o diff contra a skill E contra a spec (cada critério de aceite, escopo permitido,
+   segredos, testes que provam o comportamento).
+3. Gere os arquivos com generate_review_files.py (findings JSON com blockers/important/nits).
+4. NÃO aprove nem poste nada; NÃO altere código. Devolva: decisão sugerida
+   (approve | request_changes), blockers com arquivo:linha e o caminho do human.md.
+```
+
+Regras:
+- O subagente **não posta, não aprova e não faz merge**: o "aprovar/mergear" continua sendo do
+  orquestrador. Como o executor abre o PR com a mesma conta do dono, `gh pr review --approve`
+  falha (o GitHub não deixa aprovar o próprio PR); por isso o orquestrador publica o parecer como
+  **comentário** (`gh pr comment <n> --body-file human.md`) e, se houver bloqueantes, usa o fluxo
+  de "mudanças solicitadas" do projeto (comentário na issue + label `changes-requested` + nova
+  sessão do executor).
+- O orquestrador **reexecuta os gates** e confere os blockers do parecer antes de decidir: o
+  parecer do subagente é evidência, não veredito automático.
+- Blockers → devolvidos ao executor com arquivo, linha e critério. Nits/sugestões → podem virar
+  follow-up registrado na issue.
+- Rode um subagente por PR (sequencialmente, como os executores); ele usa `--no-clone` para não
+  mexer na árvore de trabalho do runner.
+
+## Painel HTML de acompanhamento dos agentes
+
+O orquestrador mantém um **painel local em HTML** para o usuário acompanhar os executores em
+tempo real, sem ler logs crus. No projeto ele é `tools/agent_dashboard.py` (servidor só de
+leitura, biblioteca padrão, escuta em `127.0.0.1`) + `tools/agent_dashboard.html`:
+
+```bash
+python -m tools.agent_dashboard            # abre http://127.0.0.1:8765
+python -m tools.agent_dashboard --runner-logs <pasta-dos-logs-do-runner> --no-browser
+```
+
+O painel deve mostrar, atualizando sozinho a cada poucos segundos:
+- **Visão geral:** tasks concluídas/total com barra de progresso, quantas estão em execução, em
+  correção, paradas ou pendentes; branch e último commit.
+- **Uma ficha por task:** status (cores), barra de progresso das subtarefas, a **etapa atual**
+  em destaque, a lista de **minitasks** (feitas/pendentes), o **plano** da spec ("como vai
+  fazer"), revisões pedidas e o resumo da última sessão, link da issue, sessões e tokens.
+- **Atividade ao vivo** do agente ativo, a partir dos eventos do `opencode run --format json`:
+  arquivos lidos/editados, comandos (testes, lint, commit, push) com o resultado dos testes,
+  mensagens do agente e tokens da sessão.
+- **Log do runner** (cauda) da task selecionada.
+
+Fontes (somente leitura): `specs/tasks/*.md` (plano e subtarefas), `.agent/state/Txx.md` (checklist,
+revisões, última sessão), `.agent/logs/Txx/session-*.jsonl` (eventos), `runner-Txx*.log` e
+`specs/done/` (concluídas). Ao disparar um runner, grave a saída em `.agent/logs/runner-Txx.log`
+para o painel encontrá-la. O painel nunca executa ações nem expõe segredos (não lê `.env`).
+
 ## Definição de Pronto (DoD)
 
 - [ ] Todos os critérios de aceite da spec passam, com evidência.
