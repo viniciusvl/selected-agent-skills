@@ -552,7 +552,8 @@ O que o painel mostra, atualizando sozinho a cada 3 s:
   com cache de 60 s).
 - **Ficha por task:** status, barra de progresso, **etapa atual**, minitasks
   (feitas/pendentes), próximo passo ("como vai fazer"), revisões pedidas, resumo da última
-  sessão, link e estado da issue, sessões e tokens.
+  sessão, link e estado da issue, sessões, tokens e **custo em US$** (campo `cost` dos eventos
+  `step_finish` do opencode; total geral no topo).
 - **Atividade ao vivo** do agente (eventos do `opencode run --format json`): arquivos
   lidos/editados, comandos (testes, lint, commit, push) com o resultado dos testes e mensagens,
   em ordem cronológica, **mais recente embaixo** e com rolagem automática.
