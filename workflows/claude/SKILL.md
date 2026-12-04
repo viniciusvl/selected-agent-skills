@@ -548,8 +548,9 @@ Se o projeto usar outro layout, ajuste por flag (sem editar o código): `--root`
 
 O que o painel mostra, atualizando sozinho a cada 3 s:
 - **Abre na aba "Executando"** (o que está rodando agora); abas para todas, correção,
-  pendentes, concluídas e **Issues GitHub** (abertas/fechadas, labels, link; via `gh issue list`
-  com cache de 60 s).
+  pendentes, concluídas e **Issues GitHub** (abertas/fechadas, labels; via `gh issue list`
+  com cache de 60 s). Clicar numa issue mostra ela **inteira no próprio painel**: corpo em
+  markdown renderizado e todos os comentários (`gh issue view`), sem ir ao GitHub.
 - **Ficha por task:** status, barra de progresso, **etapa atual**, minitasks
   (feitas/pendentes), próximo passo ("como vai fazer"), revisões pedidas, resumo da última
   sessão, link e estado da issue, sessões, tokens e **custo em US$** (campo `cost` dos eventos
