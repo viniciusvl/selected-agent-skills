@@ -529,30 +529,41 @@ Regras:
 
 ## Painel HTML de acompanhamento dos agentes
 
-O orquestrador mantém um **painel local em HTML** para o usuário acompanhar os executores em
-tempo real, sem ler logs crus. No projeto ele é `tools/agent_dashboard.py` (servidor só de
-leitura, biblioteca padrão, escuta em `127.0.0.1`) + `tools/agent_dashboard.html`:
+O painel **já vem pronto nesta skill**: `scripts/agent_dashboard.py` (servidor só de leitura,
+biblioteca padrão, escuta em `127.0.0.1`) + `scripts/agent_dashboard.html`. **Não escreva nem
+reescreva o painel:** copie os dois arquivos e rode. Isso não gasta tokens com código de UI.
 
 ```bash
-python -m tools.agent_dashboard            # abre http://127.0.0.1:8765
-python -m tools.agent_dashboard --runner-logs <pasta-dos-logs-do-runner> --no-browser
+# uma vez por projeto (os dois arquivos precisam ficar na mesma pasta)
+mkdir -p tools && cp <skill>/scripts/agent_dashboard.* tools/
+
+# na raiz do repositório; abre http://127.0.0.1:8765
+python tools/agent_dashboard.py
+python tools/agent_dashboard.py --runner-logs <pasta-extra> --no-browser --port 8765
 ```
 
-O painel deve mostrar, atualizando sozinho a cada poucos segundos:
-- **Visão geral:** tasks concluídas/total com barra de progresso, quantas estão em execução, em
-  correção, paradas ou pendentes; branch e último commit.
-- **Uma ficha por task:** status (cores), barra de progresso das subtarefas, a **etapa atual**
-  em destaque, a lista de **minitasks** (feitas/pendentes), o **plano** da spec ("como vai
-  fazer"), revisões pedidas e o resumo da última sessão, link da issue, sessões e tokens.
-- **Atividade ao vivo** do agente ativo, a partir dos eventos do `opencode run --format json`:
-  arquivos lidos/editados, comandos (testes, lint, commit, push) com o resultado dos testes,
-  mensagens do agente e tokens da sessão.
-- **Log do runner** (cauda) da task selecionada.
+Se o projeto usar outro layout, ajuste por flag (sem editar o código): `--root`, `--specs`
+(padrão `specs/tasks`), `--done` (`specs/done`), `--state` (`.agent/state`), `--logs`
+(`.agent/logs`), `--issues` (`specs/issues.json`).
 
-Fontes (somente leitura): `specs/tasks/*.md` (plano e subtarefas), `.agent/state/Txx.md` (checklist,
-revisões, última sessão), `.agent/logs/Txx/session-*.jsonl` (eventos), `runner-Txx*.log` e
-`specs/done/` (concluídas). Ao disparar um runner, grave a saída em `.agent/logs/runner-Txx.log`
-para o painel encontrá-la. O painel nunca executa ações nem expõe segredos (não lê `.env`).
+O que o painel mostra, atualizando sozinho a cada 3 s:
+- **Abre na aba "Executando"** (o que está rodando agora); abas para todas, correção,
+  pendentes, concluídas e **Issues GitHub** (abertas/fechadas, labels, link; via `gh issue list`
+  com cache de 60 s).
+- **Ficha por task:** status, barra de progresso, **etapa atual**, minitasks
+  (feitas/pendentes), próximo passo ("como vai fazer"), revisões pedidas, resumo da última
+  sessão, link e estado da issue, sessões e tokens.
+- **Atividade ao vivo** do agente (eventos do `opencode run --format json`): arquivos
+  lidos/editados, comandos (testes, lint, commit, push) com o resultado dos testes e mensagens,
+  em ordem cronológica, **mais recente embaixo** e com rolagem automática.
+- **Log do runner** da task selecionada.
+
+Formato que ele lê (o fluxo desta skill já produz): `specs/tasks/Txx-*.md` com front matter
+(`id`, `title`, `branch`, `depends_on`) e `## Subtarefas`; `.agent/state/Txx.md` com
+`## Subtarefas`, `## Revisões`, `## Última sessão`, `## Próximo passo`;
+`.agent/logs/Txx/session-N.jsonl`; `specs/done/Txx`; `specs/issues.json` (`{"Txx": número}`).
+Ao disparar um runner, grave a saída em `.agent/logs/runner-Txx.log` para o painel encontrá-la.
+O painel nunca executa ações nem expõe segredos (não lê `.env`).
 
 ## Definição de Pronto (DoD)
 

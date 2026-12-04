@@ -15,7 +15,7 @@ carrega quando a tarefa combina com a descrição da skill) e, às vezes, arquiv
 | [`fastapi/`](fastapi/) | `fastapi` | Boas práticas e convenções de FastAPI: rotas, modelos Pydantic, dependências, respostas, streaming/SSE e como servir frontends. |
 | [`frontend/`](frontend/) | `impeccable` | Design de frontend: criar, redesenhar, criticar, auditar, polir e animar interfaces (sites, landing pages, dashboards, componentes, telas iOS/Android, design system). |
 | [`pr-reviewer/`](pr-reviewer/) | `pr-reviewer` | Revisão de Pull Requests do GitHub: baixa metadados, diff, comentários e commits com o `gh`, monta uma pasta de revisão, analisa o código com critérios definidos e pode adicionar comentários inline. |
-| [`workflows/claude/`](workflows/claude/) | `workflow-claude` | Desenvolvimento em loop guiado por spec: o **Claude Code orquestra** (planeja, escreve specs e issues, opera o script de loops, revisa e aprova) e **agentes DeepSeek executam** as tasks em passos pequenos, com testes e um commit por passo. |
+| [`workflows/claude/`](workflows/claude/) | `workflow-claude` | Desenvolvimento em loop guiado por spec: o **Claude Code orquestra** (planeja, escreve specs e issues, opera o script de loops, revisa e aprova) e **agentes DeepSeek executam** as tasks em passos pequenos, com testes e um commit por passo. Inclui um painel HTML pronto (`scripts/agent_dashboard.*`) para acompanhar os agentes e as issues ao vivo. |
 | [`workflows/deepseek/`](workflows/deepseek/) | `workflow-deepseek` | O mesmo loop guiado por spec, mas só com DeepSeek: um orquestrador DeepSeek (thinking alto) planeja e revisa, e executores DeepSeek (thinking baixo) implementam. |
 
 ## Como usar
