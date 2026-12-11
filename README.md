@@ -20,7 +20,17 @@ A skill [`workflow-claude`](workflows/claude/) organiza o desenvolvimento em loo
 Antes de começar, ela roda `scripts/check_env.py`, que confere se o **opencode** está instalado
 e se o modelo, o `gh` e o git estão prontos. Assim o agente não gasta tokens escrevendo essas
 verificações. Ela também traz um **painel HTML pronto** (`workflows/claude/scripts/`), que o agente só copia e roda,
-sem gastar tokens escrevendo interface:
+sem gastar tokens escrevendo interface. Colocar o painel no ar e enviar a URL ao usuário é
+**obrigatório** antes do primeiro executor.
+
+A skill **contém a `pr-reviewer`** (`workflows/claude/pr-reviewer/`): todo PR de executor é
+revisado por um subagente Claude com essa skill antes do merge. Instale junto no projeto:
+
+```bash
+cp -r workflows/claude/pr-reviewer <seu-projeto>/.claude/skills/pr-reviewer
+```
+
+Painel:
 
 ```bash
 cp workflows/claude/scripts/agent_dashboard.* <seu-projeto>/tools/
@@ -47,7 +57,7 @@ Usa só a biblioteca padrão do Python e o `gh`, e escuta apenas em `127.0.0.1`.
 | [`fastapi/`](fastapi/) | `fastapi` | Boas práticas e convenções de FastAPI: rotas, modelos Pydantic, dependências, respostas, streaming/SSE e como servir frontends. |
 | [`frontend/`](frontend/) | `impeccable` | Design de frontend: criar, redesenhar, criticar, auditar, polir e animar interfaces (sites, landing pages, dashboards, componentes, telas iOS/Android, design system). |
 | [`pr-reviewer/`](pr-reviewer/) | `pr-reviewer` | Revisão de Pull Requests do GitHub: baixa metadados, diff, comentários e commits com o `gh`, monta uma pasta de revisão, analisa o código com critérios definidos e pode adicionar comentários inline. |
-| [`workflows/claude/`](workflows/claude/) | `workflow-claude` | Desenvolvimento em loop guiado por spec: o **Claude Code orquestra** (planeja, escreve specs e issues, opera o script de loops, revisa e aprova) e **agentes DeepSeek executam** as tasks em passos pequenos, com testes e um commit por passo. Inclui um painel HTML pronto (`scripts/agent_dashboard.*`) para acompanhar os agentes e as issues ao vivo. |
+| [`workflows/claude/`](workflows/claude/) | `workflow-claude` | Desenvolvimento em loop guiado por spec: o **Claude Code orquestra** (planeja, escreve specs e issues, opera o script de loops, revisa e aprova) e **agentes DeepSeek executam** as tasks em passos pequenos, com testes e um commit por passo. Contém a skill `pr-reviewer` (revisão obrigatória de todo PR por subagente) e um painel HTML pronto (`scripts/agent_dashboard.*`), obrigatório, para acompanhar os agentes e as issues ao vivo. |
 | [`workflows/deepseek/`](workflows/deepseek/) | `workflow-deepseek` | O mesmo loop guiado por spec, mas só com DeepSeek: um orquestrador DeepSeek (thinking alto) planeja e revisa, e executores DeepSeek (thinking baixo) implementam. |
 
 ## Como usar

@@ -13,7 +13,10 @@ description: >-
   loop", "Claude orquestrando DeepSeek", ou quando houver um backlog/roadmap que precisa ser
   executado com qualidade, rastreabilidade e commits pequenos. Inclui o papel do orquestrador de
   explicar planos de tarefas grandes e complexas com objetivo, motivação e impacto antes de
-  iniciar a implementação.
+  iniciar a implementação. A skill CONTÉM e EXIGE duas peças: a skill `pr-reviewer` (embutida
+  em `pr-reviewer/`, usada por um subagente para revisar todo PR) e o painel HTML de
+  acompanhamento dos agentes (`scripts/agent_dashboard.*`), que o orquestrador deve colocar no
+  ar e entregar ao usuário antes de despachar o primeiro executor.
 ---
 
 # Workflow Claude Code → DeepSeek
@@ -34,6 +37,24 @@ opinião — só por evidência (teste, comando, aceite do revisor).
 > a mais: ele escreve o `loop-manager`, gera os prompts, dispara as sessões DeepSeek, lê logs,
 > resolve conflitos, revisa diffs e decide o próximo passo. Os executores DeepSeek só
 > implementam dentro da issue que receberam.
+
+## Checklist obrigatório antes do primeiro despacho
+
+Não despache nenhum executor sem cumprir **todos** os itens. Eles não são opcionais nem
+"boas práticas": são parte do workflow e o usuário cobra por eles.
+
+1. **Ambiente:** `python <skill>/scripts/check_env.py` → `PRONTO` (ver Passo 0).
+2. **Skill de revisão instalada no projeto:** a `pr-reviewer` vem **dentro desta skill**
+   (`<skill>/pr-reviewer/`). Copie para o projeto:
+   `mkdir -p .claude/skills && cp -r <skill>/pr-reviewer .claude/skills/pr-reviewer`.
+   Toda revisão de PR é feita por um subagente com essa skill (ver "Revisão").
+3. **Painel HTML no ar e entregue ao usuário:** copie `scripts/agent_dashboard.*` para
+   `tools/`, **inicie o servidor em segundo plano** e **envie ao usuário a URL**
+   (`http://127.0.0.1:8765`, ou outra porta por projeto) na mesma mensagem em que disser que os
+   agentes começaram. Só copiar os arquivos não basta: o painel precisa estar rodando e o
+   usuário precisa saber onde abrir (ver "Painel HTML de acompanhamento").
+4. **Marcadores de conclusão:** ao mergear cada task, crie `specs/done/Txx` (no mesmo PR de
+   fechamento ou num PR `chore`), senão o painel mostra tasks prontas como "parada".
 
 ## Quando usar
 
@@ -509,11 +530,19 @@ O revisor não reescreve a implementação no lugar do executor; ele aponta o pr
 e o executor corrige. Se o revisor precisar mexer no código para destravar, essa mudança passa por
 uma revisão separada — nunca é autoaprovada.
 
-### Subagente revisor de PR (skill `pr-reviewer`) — obrigatório
+### Subagente revisor de PR (skill `pr-reviewer`, embutida nesta skill) — obrigatório
+
+A skill `pr-reviewer` **faz parte desta skill**: está em `<skill>/pr-reviewer/` (SKILL.md,
+`scripts/` e `references/`; origem:
+[SpillwaveSolutions/pr-reviewer-skill](https://github.com/SpillwaveSolutions/pr-reviewer-skill/blob/main/SKILL.md)).
+Usar o workflow-claude **implica** usar a pr-reviewer em todo PR: não existe revisão "de cabeça"
+pelo orquestrador, nem merge sem o parecer do subagente.
+
+Instale uma vez por projeto (item 2 do checklist obrigatório):
+`mkdir -p .claude/skills && cp -r <skill>/pr-reviewer .claude/skills/pr-reviewer`.
 
 **Sempre que um executor DeepSeek abrir (ou atualizar) um PR**, o Claude Code sobe um
-**subagente Claude dedicado à revisão** (ferramenta `Agent`), que usa a skill
-[`pr-reviewer`](https://github.com/SpillwaveSolutions/pr-reviewer-skill/blob/main/SKILL.md)
+**subagente Claude dedicado à revisão** (ferramenta `Agent`), que usa a skill `pr-reviewer`
 instalada em `.claude/skills/pr-reviewer/`. O orquestrador não revisa "de cabeça": ele delega a
 revisão sistemática ao subagente e decide com base no parecer.
 
@@ -552,7 +581,21 @@ Regras:
 - Rode um subagente por PR (sequencialmente, como os executores); ele usa `--no-clone` para não
   mexer na árvore de trabalho do runner.
 
-## Painel HTML de acompanhamento dos agentes
+## Painel HTML de acompanhamento dos agentes — obrigatório
+
+**O orquestrador DEVE gerar este painel e entregá-lo ao usuário.** É assim que o usuário acompanha
+o andamento dos agentes sem perguntar no chat. Concretamente, antes de despachar o primeiro
+executor:
+
+1. copie `scripts/agent_dashboard.*` para `tools/` do projeto (se ainda não estiverem lá);
+2. **inicie o servidor em segundo plano** (`python tools/agent_dashboard.py --no-browser --port <porta>`);
+3. confirme que responde (`curl -s http://127.0.0.1:<porta>/api/status`);
+4. **diga ao usuário a URL** (`http://127.0.0.1:<porta>`) e o que ele vai ver lá;
+5. mantenha-o rodando enquanto houver tasks: se o processo cair, suba de novo e avise.
+
+Com mais de um projeto em andamento, use uma porta por projeto (8765, 8766, ...) e liste todas as
+URLs ao usuário. Copiar os arquivos sem iniciar o servidor e sem avisar o usuário **não cumpre**
+este passo.
 
 O painel **já vem pronto nesta skill**: `scripts/agent_dashboard.py` (servidor só de leitura,
 biblioteca padrão, escuta em `127.0.0.1`) + `scripts/agent_dashboard.html`. **Não escreva nem
@@ -602,7 +645,8 @@ O painel nunca executa ações nem expõe segredos (não lê `.env`).
 - [ ] Conflitos do PR resolvidos pelo Claude Code, com os gates rodados de novo.
 - [ ] Release `develop` → `main` (PR) quando o milestone exigir.
 - [ ] Documentação/changelog atualizados quando o comportamento muda.
-- [ ] Parecer do revisor registrado.
+- [ ] Parecer do subagente `pr-reviewer` registrado no PR.
+- [ ] `specs/done/Txx` criado e o painel mostrando a task como concluída.
 
 ## Paralelismo com vários executores
 
@@ -642,6 +686,8 @@ recomendação. Nunca fique em silêncio repetindo o mesmo erro.
 - Ignorar teste flaky em vez de corrigi-lo/registrá-lo.
 - Mudar a spec no meio sem registrar e sem o orquestrador aprovar.
 - Orquestrador virar executor e implementar a feature "ele mesmo" para economizar uma volta.
+- Despachar executores sem o painel HTML rodando e sem ter enviado a URL ao usuário.
+- Mergear PR sem o parecer do subagente `pr-reviewer` (ou revisar "de cabeça" no lugar dele).
 
 ## Templates
 
