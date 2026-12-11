@@ -43,6 +43,7 @@ Usa só a biblioteca padrão do Python e o `gh`, e escuta apenas em `127.0.0.1`.
 | Pasta | Skill | O que faz |
 |---|---|---|
 | [`cpp-pro/`](cpp-pro/) | `cpp-pro` | Escreve, otimiza e depura C++ moderno (C++20/23): concepts, ranges, coroutines, templates, SIMD, gerenciamento de memória, concorrência e builds com CMake. |
+| [`database-schema-designer/`](database-schema-designer/) | `database-schema-designer` | Projeta schemas de banco (PostgreSQL por padrão; MySQL, SQLite, MongoDB): tabelas, chaves, relacionamentos, constraints, índices guiados pelas queries reais, ERDs e migrations reversíveis. Fonte: [OneWave-AI/claude-skills](https://github.com/OneWave-AI/claude-skills/tree/main/database-schema-designer) (MIT). |
 | [`fastapi/`](fastapi/) | `fastapi` | Boas práticas e convenções de FastAPI: rotas, modelos Pydantic, dependências, respostas, streaming/SSE e como servir frontends. |
 | [`frontend/`](frontend/) | `impeccable` | Design de frontend: criar, redesenhar, criticar, auditar, polir e animar interfaces (sites, landing pages, dashboards, componentes, telas iOS/Android, design system). |
 | [`pr-reviewer/`](pr-reviewer/) | `pr-reviewer` | Revisão de Pull Requests do GitHub: baixa metadados, diff, comentários e commits com o `gh`, monta uma pasta de revisão, analisa o código com critérios definidos e pode adicionar comentários inline. |
